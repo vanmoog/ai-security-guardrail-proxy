@@ -1,0 +1,22 @@
+services:
+  guardrail-proxy:
+    build: .
+    container_name: ai_security_guardrail_proxy
+    restart: unless-stopped
+    environment:
+      MOCK_LLM: ${MOCK_LLM:-true}
+      UPSTREAM_PROVIDER: ${UPSTREAM_PROVIDER:-gemini}
+      UPSTREAM_MODEL: ${UPSTREAM_MODEL:-gemini-2.5-flash}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      POLICY_PATH: /app/policies/security_policy.yaml
+      AUDIT_LOG_PATH: /app/audit_logs/security_audit.jsonl
+      ENABLE_LLM_GUARD_ML: ${ENABLE_LLM_GUARD_ML:-false}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./policies:/app/policies:ro
+      - guardrail_audit_logs:/app/audit_logs
+
+volumes:
+  guardrail_audit_logs:

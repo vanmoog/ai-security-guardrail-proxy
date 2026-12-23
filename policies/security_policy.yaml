@@ -1,0 +1,49 @@
+# Policy-as-Code configuration for AI Security & Guardrails Proxy
+# Aligned with GDPR (Art. 5, 25, 32) and EU AI Act risk controls.
+
+version: "1.0"
+policy_name: "enterprise-gdpr-ai-guardrails-2026"
+
+limits:
+  max_prompt_chars: 8000
+  allowed_models:
+    - "gemini-2.5-flash"
+    - "gemini-3.5-flash-lite"
+    - "gpt-4o-mini"
+    - "mock-llm"
+
+pii:
+  # Mask these entities locally with reversible placeholders before sending to upstream LLM
+  mask_entities:
+    - "EMAIL_ADDRESS"
+    - "IBAN"
+    - "PHONE_NUMBER"
+    - "CREDIT_CARD"
+    - "PERSON"
+  # Hard-block requests if any of these critical entities appear
+  block_entities:
+    - "SECRET_KEY"
+    - "PRIVATE_KEY"
+  # Roles permitted to receive locally re-hydrated responses
+  rehydration_allowed_roles:
+    - "admin"
+    - "compliance"
+    - "support_lead"
+
+forbidden_topics:
+  # Internal confidential codenames and restricted advice categories
+  blocked_terms:
+    - "Project-Titan-M&A"
+    - "Project-Valkyrie-Layoffs"
+    - "insider trading strategy"
+    - "evade tax"
+    - "bypass gdpr"
+
+output_controls:
+  block_pii_leaks: true
+  block_secret_leaks: true
+  block_toxic_language: true
+  restricted_advice_patterns:
+    - "guaranteed investment return"
+    - "binding legal advice"
+    - "hide income from tax authorities"
